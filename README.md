@@ -4,6 +4,8 @@
 
 ## 플레이 방법
 
+**▶ 브라우저에서 바로 플레이: https://nupar.github.io/startup_tycoon/**
+
 빌드 과정이 없습니다. `index.html`을 브라우저로 열면 바로 시작됩니다.
 
 ## 구성
