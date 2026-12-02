@@ -139,7 +139,8 @@ function tabTeam(c){
     <div class="row"><span class="lbl">스톡옵션 풀 ${pct(c.poolPct())}</span>${btn('전 직원 1% 부여', 'esop', '', 'sm', c.poolPct() < 0.01, '사기 +8, 12개월 퇴사율 절반')}</div>
     <div class="row"><span class="lbl">전사 워크숍</span>${btn(c.partyCooldown ? `${c.partyCooldown}개월 후 가능` : `🎉 개최 ${won(c.headcount * 3e5)} (사기 +12)`, 'party', '', 'sm', c.partyCooldown > 0 || c.cash < c.headcount * 3e5)}</div>
     <div class="hint">연봉·복지가 높을수록 사기↑ 퇴사↓. 사기는 생산성(최대 115%)과 퇴사율을 좌우합니다.</div>`;
-  return summary + card('직군별 인원', `<div class="list">${rows}</div><div class="hint">이번 달 채용 가능 <b>${cap}명</b> · 채용 확정 시 다음 달 입사 · 신규 입사자는 숙련도 30%에서 시작 · Shift+클릭 ×5</div>`, `채용 가능 ${cap}명`)
+  const unit = `<div class="row"><span class="lbl">＋/− 한 번에</span>${seg('hireN', [[1,'1명씩'],[5,'5명씩']], game.hireN)}</div>`;
+  return summary + card('직군별 인원', `${unit}<div class="list">${rows}</div><div class="hint">이번 달 채용 가능 <b>${cap}명</b> · 채용 확정 시 다음 달 입사 · 신규 입사자는 숙련도 30%에서 시작${isTouch() ? '' : ' · Shift+클릭 ×5'}</div>`, `채용 가능 ${cap}명`)
     + card('보상 · 조직문화', comp) + card('경영진 (C-레벨)', `<div class="list">${execs}</div>`, '지분으로 영입') + card('사무실', office);
 }
 
@@ -296,7 +297,7 @@ function tabRecords(c){
   const splits = `<div class="list">${MILESTONES.map(m => `<div class="holder"><span class="sw" style="background:${c.milestones[m.id] ? 'var(--gold)' : 'var(--line2)'}"></span><span>${m.name}</span><span></span><b>${c.milestones[m.id] ? c.milestones[m.id] + '개월' : '—'}</b></div>`).join('')}</div>`;
   const log = c.buildLog.length ? `<div class="list">${c.buildLog.slice().reverse().map(b => `<div class="holder"><span class="sw" style="background:${b.key ? 'var(--violet)' : 'var(--line2)'}"></span><span>${esc(b.t)}</span><span></span><small>${ym(b.m)}</small></div>`).join('')}</div>` : '<div class="hint">투자·이전·임원 영입·핵심 프로젝트 같은 주요 결정이 기록됩니다.</div>';
   const share = `<textarea id="shareBox" rows="8" readonly>${esc(shareText(c))}</textarea>
-    <input id="memoInput" placeholder="전략 한 줄 메모 (예: 초반 영업 올인 → 시리즈A 후 미국 진출)" maxlength="80" value="${esc(game.memo)}" style="width:100%;margin-top:8px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px 10px;font:13px ${KR_FONT}">
+    <input id="memoInput" placeholder="전략 한 줄 메모 (예: 초반 영업 올인 → 시리즈A 후 미국 진출)" maxlength="80" value="${esc(game.memo)}" class="memo">
     <div class="row" style="margin-top:8px"><span class="hint" style="margin:0">시드 코드 <b>${game.code}</b> — 같은 코드면 같은 시장·이벤트</span>${btn('📋 복사', 'copy', '', 'cyan sm')}</div>`;
   const all = lbLoad(), same = all.filter(e => e.code === game.code);
   return card('⏱ 스플릿', splits, '마일스톤 달성 개월') + card('📣 공유 카드', share) +

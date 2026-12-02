@@ -55,10 +55,10 @@ function showBriefing(first){
   showModal({icon:'🧑‍💼', title:first ? 'CEO 브리핑' : '도움말', tone:'',
     html:`<div class="left"><p><b>목표</b> — 10년(120개월) 안에 <b>IPO</b> 또는 <b>매각</b>으로 엑싯하세요. 빨리, 크게 끝낼수록 점수가 높습니다.</p>
       <p><b>점수</b> = (내 지분가치 + 개인 자산) ÷ 1억 × <b>속도 배수</b> (60개월에 엑싯하면 ×1.5)</p>
-      <p><b>화면</b> — 왼쪽은 사무실과 뉴스, 오른쪽 탭에서 경영합니다. 빨간 점이 뜬 탭에 확인할 일이 있습니다. <b>📊 개요</b>의 참모 브리핑이 우선순위를 알려줍니다.</p>
-      <p><b>시간</b> — 시작은 일시정지 상태입니다. 결정을 내리고 ▶(1×)를 누르세요. <b>턴제</b>를 켜면 매달 자동으로 멈춥니다.</p>
+      <p><b>화면</b> — ${mq(Q_STACKED) ? '위쪽은 사무실, 아래 탭에서 경영합니다. 사무실 아래 뉴스 줄을 탭하면 지난 소식을 모두 볼 수 있습니다.' : mq(Q_TICKER) ? '왼쪽은 사무실, 오른쪽 탭에서 경영합니다. 사무실 아래 뉴스 줄을 탭하면 지난 소식을 모두 볼 수 있습니다.' : '왼쪽은 사무실과 뉴스, 오른쪽 탭에서 경영합니다.'} 빨간 점이 뜬 탭에 확인할 일이 있습니다. <b>📊 개요</b>의 참모 브리핑이 우선순위를 알려줍니다.</p>
+      <p><b>시간</b> — 시작은 일시정지 상태입니다. 결정을 내리고 ▶(1×)를 누르세요. <b>턴제</b>${mq(Q_TICKER) ? '(⋯ 메뉴)' : ''}를 켜면 매달 자동으로 멈춥니다.</p>
       <p><b>${I.icon} ${I.name} 공략</b> — ${I.tip}</p>
-      <p class="dim" style="font-size:12px">단축키: Space 일시정지 · 1~4 배속 · N 이번 달 마감 · M 음소거</p></div>`,
+      <p class="dim" style="font-size:1.2rem">${isTouch() ? '팁: 직원을 탭하면 이름과 상태를 볼 수 있습니다. 홈 화면에 추가하면 전체 화면으로 플레이할 수 있어요.' : '단축키: Space 일시정지 · 1~4 배속 · N 이번 달 마감 · M 음소거'}</p></div>`,
     buttons:[{label:first ? '경영 시작' : '닫기', primary:true, onClick:closeModal}]});
 }
 
@@ -171,6 +171,7 @@ function gameOver(kind, info = {}){
 
 /* ---------- 입력 ---------- */
 document.addEventListener('click', e => {
+  if (!e.target.closest('.ctrl')) $('hud').classList.remove('more');
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const f = ACT[b.dataset.act]; if (!f) return;
   AudioFX.init(); f(b.dataset.arg, e);
@@ -184,6 +185,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => { if (e.target.dataset.sl) setSlider(e.target.dataset.sl, +e.target.value, true); });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'){ if (e.key === 'Enter' && game.state === 'title') $('startBtn').click(); return; }
+  if (e.key === 'Escape'){ $('hud').classList.remove('more'); $('feedWrap').classList.remove('open'); }
   if (game.modal || game.state !== 'playing') return;
   if (e.key === ' '){ e.preventDefault(); game.speedIdx = game.speedIdx ? 0 : 1; }
   else if ('1234'.includes(e.key)) game.speedIdx = +e.key;
@@ -195,16 +197,44 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing') game.speedIdx = 0; });
 function worldPoint(e){ const r = canvas.getBoundingClientRect(), v = S.view; return {x:(e.clientX - r.left - v.ox) / v.z, y:(e.clientY - r.top - v.oy) / v.z, sx:e.clientX - r.left, sy:e.clientY - r.top}; }
 function workerAt(p){ let best = null; for (const w of S.workers){ if (!w.started || w.delay > 0) continue; if (Math.abs(p.x - w.x) < 7 && p.y > w.y - 25 && p.y < w.y + 3 && (!best || w.y > best.y)) best = w; } return best; }
-canvas.addEventListener('mousemove', e => {
+let tipTimer = 0;
+function showTip(e){
   const p = worldPoint(e), w = workerAt(p), tip = $('tip'); S.hover = w; canvas.style.cursor = w ? 'pointer' : 'default';
-  if (!w){ tip.style.display = 'none'; return; }
+  if (!w){ tip.style.display = 'none'; return null; }
   tip.style.display = 'block';
   tip.innerHTML = `<b style="color:${ROLES[w.role].color}">${ROLES[w.role].icon} ${esc(w.name)}</b>${ROLES[w.role].label} · ${esc(w.statusText())}`;
   tip.style.left = Math.max(6, Math.min(p.sx + 14, W - tip.offsetWidth - 6)) + 'px'; tip.style.top = Math.max(6, p.sy - 44) + 'px';
+  return w;
+}
+function hideTip(){ S.hover = null; $('tip').style.display = 'none'; }
+canvas.addEventListener('mousemove', e => { if (!isTouch()) showTip(e); });
+canvas.addEventListener('mouseleave', hideTip);
+canvas.addEventListener('click', e => {
+  const w = isTouch() ? showTip(e) : workerAt(worldPoint(e));
+  if (isTouch()){ clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2600); }
+  if (w){ sfx('click'); w.say(pick(['👋','안녕하세요!','🙂','☕?','넵!','🚀'])); }
 });
-canvas.addEventListener('mouseleave', () => { S.hover = null; $('tip').style.display = 'none'; });
-canvas.addEventListener('click', e => { const w = workerAt(worldPoint(e)); if (w){ sfx('click'); w.say(pick(['👋','안녕하세요!','🙂','☕?','넵!','🚀'])); } });
-window.addEventListener('resize', () => { resize(); if (game.tab === 'overview') drawOvChart(); });
+
+/* 뉴스 티커 (작은 화면) — 탭하면 펼치고, 상단 바를 누르면 접기 */
+$('feedWrap').addEventListener('click', e => {
+  if (!mq(Q_TICKER)) return;
+  const w = $('feedWrap');
+  if (w.classList.contains('open') && !e.target.closest('#feedBtn')) return;
+  w.classList.toggle('open'); $('feed').scrollTop = 0; sfx('click');
+});
+
+/* 크기 변화 — 창 크기, 회전, 패널 폭이 바뀌면 캔버스·차트를 다시 맞춤 */
+let rzQueued = false;
+function onResize(){
+  if (rzQueued) return; rzQueued = true;
+  requestAnimationFrame(() => {
+    rzQueued = false; resize(); if (game.tab === 'overview') drawOvChart();
+    if (!mq(Q_TICKER)) $('feedWrap').classList.remove('open');
+  });
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+if (window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($('stage')); ro.observe($('tabBody')); }
 
 /* ---------- 메인 루프 ---------- */
 let lastT = performance.now();

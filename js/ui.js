@@ -3,7 +3,13 @@
    UI CORE — 게임 상태, 알림, 모달, HUD, 플레이어 행동
    ===================================================================== */
 const game = {state:'title', c:null, seed:'DEMO', code:'', W:null, monthT:0, speedIdx:1, busy:false, modal:false,
-  tab:'overview', turnMode:false, buyPct:0.25, memo:'', lastUI:0, pendingExit:null, lastClimate:null};
+  tab:'overview', turnMode:false, buyPct:0.25, hireN:1, memo:'', lastUI:0, pendingExit:null, lastClimate:null};
+
+/* ---------- 화면 모드 (style.css 의 미디어 쿼리와 같은 조건) ---------- */
+const Q_TICKER = '(max-width:1100px) and (orientation:portrait), (max-width:700px) and (min-height:541px), (orientation:landscape) and (max-height:540px)';
+const Q_STACKED = '(max-width:1100px) and (orientation:portrait), (max-width:700px) and (min-height:541px)';
+const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
+const isTouch = () => mq('(pointer:coarse)');
 
 /* ---------- 알림 ---------- */
 function feed(icon, text, tone){
@@ -34,6 +40,7 @@ function showModal({icon, title, html, tone, buttons, kind, onRender}){
     el.onclick = () => { sfx('click'); b.onClick(); }; bx.appendChild(el);
   }
   if (onRender) onRender($('mText'));
+  card.scrollTop = 0; $('modal').scrollTop = 0; $('hud').classList.remove('more');
   $('modal').classList.add('show'); game.modal = true;
 }
 function closeModal(){ $('modal').classList.remove('show'); game.modal = false; }
@@ -154,9 +161,11 @@ const ACT = {
   turn:() => { game.turnMode = !game.turnMode; toast('⏯️', game.turnMode ? '턴제 모드 ON' : '턴제 모드 OFF', game.turnMode ? '매달 마감 후 자동으로 일시정지됩니다.' : '시간이 계속 흐릅니다.'); },
   sfx:() => { AudioFX.init(); AudioFX.sfxOn = !AudioFX.sfxOn; },
   music:() => { AudioFX.init(); AudioFX.setMusic(!AudioFX.musicOn); },
-  help:() => { AudioFX.init(); showBriefing(false); },
-  hire:(k, ev) => hire(k, ev.shiftKey ? 5 : 1),
-  fire:(k, ev) => fire(k, ev.shiftKey ? 5 : 1),
+  help:() => { AudioFX.init(); $('hud').classList.remove('more'); showBriefing(false); },
+  hire:(k, ev) => hire(k, ev.shiftKey ? 5 : game.hireN),
+  fire:(k, ev) => fire(k, ev.shiftKey ? 5 : game.hireN),
+  hireN:v => { game.hireN = +v; },
+  more:() => { $('hud').classList.toggle('more'); },
   salary:v => { game.c.salaryLevel = +v; },
   welfare:v => { game.c.welfare = +v; },
   crunch:v => { game.c.crunch = +v; },

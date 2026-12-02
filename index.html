@@ -2,8 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>창업 타이쿤</title>
+<meta name="description" content="원룸에서 시작해 IPO까지 — 브라우저에서 바로 즐기는 창업 경영 시뮬레이션">
+<meta name="theme-color" content="#0e1026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="창업 타이쿤">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -16,23 +26,30 @@
       <div class="logo">CT</div>
       <div class="bt"><div class="nm" id="hName">창업 타이쿤</div><div class="sub" id="hSub"></div></div>
     </div>
-    <div class="hs hdate"><small>날짜</small><b id="hDate">1년차 1월</b><div class="mbar"><i id="hMonth"></i></div></div>
-    <div class="hs"><small>현금</small><b id="hCash">0</b><span class="sub" id="hRunway"></span></div>
-    <div class="hs"><small>월 매출 (MRR)</small><b id="hMrr">0</b><span class="sub" id="hGrowth"></span></div>
-    <div class="hs"><small>기업가치</small><b id="hVal">0</b><span class="sub" id="hClimate"></span></div>
-    <div class="hs"><small>내 자산 · 예상 점수</small><b id="hMine">0</b><span class="sub" id="hScore"></span></div>
+    <div class="hstats">
+      <div class="hs hdate"><small>날짜</small><b id="hDate">1년차 1월</b><div class="mbar"><i id="hMonth"></i></div></div>
+      <div class="hs"><small>현금</small><b id="hCash">0</b><span class="sub" id="hRunway"></span></div>
+      <div class="hs"><small><span class="lg">월 매출 </span>MRR</small><b id="hMrr">0</b><span class="sub" id="hGrowth"></span></div>
+      <div class="hs"><small>기업가치</small><b id="hVal">0</b><span class="sub" id="hClimate"></span></div>
+      <div class="hs"><small>내 자산<span class="lg"> · 예상 점수</span></small><b id="hMine">0</b><span class="sub" id="hScore"></span></div>
+    </div>
     <div class="ctrl">
-      <button class="cb" data-act="speed" data-arg="0" title="일시정지 (Space)">❚❚</button>
-      <button class="cb" data-act="speed" data-arg="1" title="1배속 (1)">1×</button>
-      <button class="cb" data-act="speed" data-arg="2" title="2배속 (2)">2×</button>
-      <button class="cb" data-act="speed" data-arg="3" title="4배속 (3)">4×</button>
-      <button class="cb" data-act="speed" data-arg="4" title="8배속 (4)">8×</button>
-      <button class="cb" data-act="skip" title="이번 달 바로 마감 (N)">⏭</button>
+      <div class="grp spd">
+        <button class="cb" data-act="speed" data-arg="0" title="일시정지 (Space)" aria-label="일시정지">❚❚</button>
+        <button class="cb" data-act="speed" data-arg="1" title="1배속 (1)">1×</button>
+        <button class="cb" data-act="speed" data-arg="2" title="2배속 (2)">2×</button>
+        <button class="cb" data-act="speed" data-arg="3" title="4배속 (3)">4×</button>
+        <button class="cb" data-act="speed" data-arg="4" title="8배속 (4)">8×</button>
+        <button class="cb" data-act="skip" title="이번 달 바로 마감 (N)" aria-label="이번 달 바로 마감">⏭</button>
+      </div>
       <span class="sep"></span>
-      <button class="cb toggle" id="turnBtn" data-act="turn" title="매달 마감 후 자동 일시정지">턴제</button>
-      <button class="cb" id="sfxBtn" data-act="sfx" title="효과음 (M)">🔊</button>
-      <button class="cb" id="musBtn" data-act="music" title="음악">🎵</button>
-      <button class="cb" data-act="help" title="도움말">?</button>
+      <div class="grp misc">
+        <button class="cb toggle" id="turnBtn" data-act="turn" title="매달 마감 후 자동 일시정지">턴제<span class="ml"> 모드 (매달 자동 정지)</span></button>
+        <button class="cb" id="sfxBtn" data-act="sfx" title="효과음 (M)">🔊<span class="ml"> 효과음</span></button>
+        <button class="cb" id="musBtn" data-act="music" title="음악">🎵<span class="ml"> 음악</span></button>
+        <button class="cb" data-act="help" title="도움말">?<span class="ml"> 도움말</span></button>
+      </div>
+      <button class="cb more" data-act="more" title="더보기" aria-label="더보기">⋯</button>
     </div>
   </header>
 
@@ -42,10 +59,13 @@
         <canvas id="scene"></canvas>
         <div id="chips"></div>
         <div id="tip"></div>
-        <div id="pausedTag">❚❚ 일시정지 — 결정을 내리고 ▶ 를 누르세요</div>
+        <button id="pausedTag" data-act="speed" data-arg="1"><span class="long">❚❚ 일시정지 — 결정을 내리고 ▶ 를 누르세요</span><span class="short">❚❚ 일시정지 · 탭하여 ▶ 재생</span></button>
         <div id="toasts"></div>
       </div>
-      <div id="feed"></div>
+      <div id="feedWrap">
+        <div id="feed"></div>
+        <button id="feedBtn" type="button" aria-label="뉴스 펼치기"><span class="closed">📰 뉴스 ▴</span><span class="open">📰 뉴스 전체</span><span class="open">닫기 ▾</span></button>
+      </div>
     </section>
     <aside id="right">
       <nav id="tabs"></nav>
@@ -59,8 +79,8 @@
     <div class="tlogo"><span>창업</span><span>타이쿤</span></div>
     <p class="tsub">원룸에서 시작해 IPO까지. 10년 안에 <b>가장 빠르게, 가장 크게</b>.</p>
     <div class="tform">
-      <label>회사 이름</label>
-      <input id="coInput" maxlength="16" placeholder="예: 픽셀랩스" autocomplete="off">
+      <label for="coInput">회사 이름</label>
+      <input id="coInput" maxlength="16" placeholder="예: 픽셀랩스" autocomplete="off" enterkeyhint="go">
       <label>업종</label>
       <div id="indPick" class="indpick"></div>
       <label>시드 (시장 상황 · 이벤트)</label>
@@ -70,7 +90,7 @@
           <button data-sm="daily">오늘의 챌린지</button>
           <button data-sm="code">코드 입력</button>
         </div>
-        <input id="seedInput" placeholder="예: K7Q2M-SAAS" maxlength="12" style="display:none">
+        <input id="seedInput" placeholder="예: K7Q2M-SAAS" maxlength="12" autocomplete="off" autocapitalize="characters" style="display:none">
       </div>
       <div class="hint" id="seedHint">같은 시드 = 같은 경기 흐름·이벤트. 친구와 같은 코드로 겨뤄보세요.</div>
       <button id="startBtn" class="btn primary big">🚀 창업하기</button>
